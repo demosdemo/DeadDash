@@ -11,12 +11,6 @@ void update_player(player* p,float dt) {
 	}
 
 	if(!p->is_dash) {
-		Vector2 ipd={0,0};
-		if(IsKeyDown(KEY_W)) ipd.y-=1;
-		if(IsKeyDown(KEY_S)) ipd.y+=1;
-		if(IsKeyDown(KEY_A)) ipd.x-=1;
-		if(IsKeyDown(KEY_D)) ipd.x+=1;
-
 		if(Vector2Length(ipd)>0) {
 			ipd=Vector2Normalize(ipd);
 			p->vel.x+=ipd.x*p->accel*dt;
@@ -27,13 +21,16 @@ void update_player(player* p,float dt) {
 				p->vel.x*=p->speed;
 				p->vel.y*=p->speed;
 			}
+		} else if(Vector2Length(p->vel)>p->speed) {
+			p->vel.x*=powf(0.85f,dt*60.0f);
+			p->vel.y*=powf(0.85f,dt*60.0f);
 		} else {
 			p->vel.x=0.0f;
 			p->vel.y=0.0f;
 		}
 	}
-	p->pos.x+=p->vel.x*dt
-	p->pos.y+=p->vel.y*dt
+	p->pos.x+=p->vel.x*dt;
+	p->pos.y+=p->vel.y*dt;
 }
 
 void draw_player(player* p,float flash_timer) {

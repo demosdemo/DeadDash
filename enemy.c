@@ -32,7 +32,7 @@ void draw_enemies(enemy* enemies,int count) {
 			float bx=enemies[i].pos.x-bw/2.0f;
 			float by=enemies[i].pos.y-enemies[i].radius-15.0f;
 
-			DrawRectangle(bc,by,bw,bh,WHITE);
+			DrawRectangle(bx,by,bw,bh,WHITE);
 
 			float d_ratio=enemies[i].display_hp/enemies[i].max_hp;
 			DrawRectangle(bx,by,bw*d_ratio,bh,YELLOW);

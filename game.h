@@ -50,6 +50,34 @@ typedef struct {
 	float timer,duration,angle,range,cold_down,cold_down_timer;
 } slash;
 
+typedef struct {
+	player p;
+	slash s;
+	enemy e;
+
+	particle trail[MAX_AFTERIMAGE];
+	int trail_count;
+	float trail_timer;
+
+	particle fires[MAX_FIRE];
+	int fire_count;
+
+	particle blood[MAX_BLOOD];
+	int blood_count;
+	
+	float shake_timer;
+	float shake_power;
+	float flash_timer;
+	float red_o;
+
+	Music bgm;
+} game_context;
+
+void init_game(game_context* ctx);
+void update_game(game_context* ctx);
+void draw_game(game_context* ctx);
+void reset_player(game_context* ctx);
+
 void update_particles(particle* arr,int* count,float dt);
 void draw_particles(particle* arr,int* count);
 

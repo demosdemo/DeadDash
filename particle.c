@@ -16,13 +16,13 @@ void update_particles(particle* arr,int* count,float dt) {
     }
 }
 
-void draw_partivles(particle* arr,int count) {
+void draw_particles(particle* arr,int count) {
 	for(int i=0;i<count;i++) {
 		float alpha=arr[i].life/arr[i].maxlife;
 		Color c=Fade(arr[i].color,alpha);
 		float size=6.0f*alpha;
 		Vector2 b_pos=(Vector2){arr[i].pos.x-size/2.0f,arr[i].pos.y-size/2.0f};
-		Vector2 b_size=(size,size);
+		Vector2 b_size={size,size};
 		DrawRextangleV(b_pos,b_size,c);
 	}
 }
