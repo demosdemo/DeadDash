@@ -37,4 +37,32 @@ typedef struct {
 	bool active;
 } enemy;
 
+typedef struct {
+	Vector2 pos,vel;
+	float radius,speed,accel;
+	int hp,max_hp;
+	float display_hp,invuln_timer;
+	bool is_dead,is_dash;
+	float dash_speed,dash_time,dash_timer,cold_down,cold_down,timer;
+} player;
+
+typedef struct {
+	float timer,duration,angle,range,cold_down,cold_down_timer;
+} slash;
+
+void update_particles(particle* arr,int* count,float dt);
+void draw_particles(particle* arr,int* count);
+
+void update_slash(slash* s,float dt);
+void draw_slash(slash* s,player* p);
+
+void update_player(player* p,float dt);
+void draw_player(player* p);
+
+void update_enemies(enemy* enemies,int count,float dt);
+void draw_enemies(enemiy* enemies,int count);
+
+bool check_slash_hit(player* p,slash* s,enemy* enemies,int count,int* hit_index);
+bool check_dash_hit(player* p,enemy* enemies,int count,int* hit_index);
+
 #endif
