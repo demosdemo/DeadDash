@@ -19,7 +19,7 @@ typedef struct {
 	Vector2 pos;
 	Vector2 vel;
 	float life;
-	float maxlife;
+	float max_life;
 	Color color;
 } particle;
 
@@ -74,7 +74,7 @@ typedef struct {
 } game_context;
 
 void init_game(game_context* ctx);
-void update_game(game_context* ctx);
+void update_game(game_context* ctx,float dt);
 void draw_game(game_context* ctx);
 void reset_player(game_context* ctx);
 void spawn_fire_particles(game_context* ctx,int count,Vector2 pos,float s_min,float s_max,Color color,float life);

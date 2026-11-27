@@ -50,7 +50,7 @@ void spawn_fire_particles(game_context* ctx,int count,Vector2 pos,float s_min,fl
 
 void spawn_blood_particles(game_context* ctx,int count,Vector2 pos,float s_min,float s_max,float life) {
 	for(int i=0;i<count;i++) {
-		if(ctx->fire_count<MAX_BLOOD) {
+		if(ctx->blood_count<MAX_BLOOD) {
 			float angle=GetRandomValue(0,360)*DEG2RAD;
 			float speed=(float)GetRandomValue((int)s_min,(int)s_max);
 			ctx->blood[ctx->blood_count].pos=pos;
@@ -108,7 +108,7 @@ void handle_enemy_death(game_context* ctx) {
 	}
 	if(!ctx->e.active) {
 		ctx->e.hp_show_timer-=GetFrameTime();
-		if(ctx->e.hp_show_time<=0) {
+		if(ctx->e.hp_show_timer<=0) {
 			ctx->e.hp_show_timer=0;
 			ctx->e.hp=ctx->e.max_hp;
 			ctx->e.display_hp=(float)ctx->e.max_hp;
@@ -276,7 +276,7 @@ void draw_game(game_context* ctx) {
 
 	draw_particles(ctx->fires,ctx->fire_count);
 	draw_particles(ctx->blood,ctx->blood_count);
-	draw_slash(&ctx->p,ctx->flash_timer);
+	draw_slash(&ctx->s,&ctx->p);
 
 	rlPopMatrix();
 
