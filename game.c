@@ -85,7 +85,7 @@ void update_trails(game_context* ctx,float dt) {
 	for(int i=0;i<ctx->trail_count;i++) {
 		ctx->trail[i].life-=dt;
 		if(ctx->trail[i].life<=0) {
-			ctx->taril[i]=ctx->trail[ctx->trail_count-1];
+			ctx->trail[i]=ctx->trail[ctx->trail_count-1];
 			ctx->trail_count--;
 			i--;
 		}
@@ -104,7 +104,7 @@ void handle_enemy_death(game_context* ctx) {
 	if(ctx->e.hp<=0&&ctx->e.active) {
 		ctx->e.hp=0;
 		ctx->e.active=false;
-		spawn_blood_particles(ctx,30,ctx->e.pos,500.0f,0.8f);
+		spawn_blood_particles(ctx,30,ctx->e.pos,200.0f,500.0f,0.8f);
 	}
 	if(!ctx->e.active) {
 		ctx->e.hp_show_timer-=GetFrameTime();
@@ -131,7 +131,7 @@ void handle_collisions(game_context* ctx) {
 				ctx->p.is_dead=true;
 				ctx->red_o=0.6f;
 				trigger_shake(ctx,0.3f,10.0f);
-				spawn_blood_particles(ctx,30,ctx->p.pos,500.0f,0.8f);
+				spawn_blood_particles(ctx,30,ctx->p.pos,200.0f,500.0f,0.8f);
 			}
 		}
 	}
@@ -142,7 +142,7 @@ void handle_collisions(game_context* ctx) {
 			Vector2 knock=Vector2Normalize(ctx->p.vel);
 			ctx->e.vel=Vector2Scale(knock,1500.0f);
 			trigger_shake(ctx,0.2f,2.0f);
-			spawn_fire_particles(ctx,15,ctx->e.pos,300.0f,WHITE,0.3f);
+			spawn_fire_particles(ctx,15,ctx->e.pos,150.0f,300.0f,WHITE,0.3f);
 		}
 	}
 
@@ -156,7 +156,7 @@ void handle_collisions(game_context* ctx) {
 				ctx->e.hp_show_timer=3.0f;
 				ctx->e.hp-=20;
 				trigger_shake(ctx,0.1f,8.0f);
-				spawn_fire_particles(ctx,10,ctx->e.pos,200.0f,WHITE,0.2f);
+				spawn_fire_particles(ctx,10,ctx->e.pos,100.0f,200.0f,WHITE,0.2f);
 			}
 		}
 	}
@@ -201,7 +201,7 @@ void update_game(game_context* ctx,float dt) {
 				ctx->fires[ctx->fire_count].vel.x=push_dir.x*speed+spread;
 				ctx->fires[ctx->fire_count].vel.y=push_dir.y*speed+spread;
 				ctx->fires[ctx->fire_count].life=0.25f;
-				ctx->fires[ctx->fire_count].maxlife=0.25f;
+				ctx->fires[ctx->fire_count].max_life=0.25f;
 				ctx->fire_count++;
 			}
 		}
@@ -210,7 +210,7 @@ void update_game(game_context* ctx,float dt) {
 	if(ctx->p.is_dead&&IsKeyPressed(KEY_T)) reset_player(ctx);
 
 	if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)&&ctx->s.timer<=0&&!ctx->p.is_dead) {
-		ctx->s.cd_timer=ctx->s.cold_down;
+		ctx->s.cold_down_timer=ctx->s.cold_down;
 		ctx->s.timer=ctx->s.duration;
 		Vector2 mouse=GetMousePosition();
 		Vector2 dir=Vector2Subtract(mouse,ctx->p.pos);
@@ -223,7 +223,7 @@ void update_game(game_context* ctx,float dt) {
 		if(ctx->p.cold_down_timer<=0) {
 			ctx->p.cold_down_timer=0.0f;
 			ctx->flash_timer=0.1f;
-			spawn_fire_particles(ctx,20,ctx->p.pos,245.0f,WHITE,0.4f);
+			spawn_fire_particles(ctx,20,ctx->p.pos,200.0f,245.0f,WHITE,0.4f);
 		}
 	}
 
@@ -248,8 +248,8 @@ void draw_game(game_context* ctx) {
 	float sw=800; float sh=600;
 
 	float grid_size=40;
-	for(int gx=0;gx<=sw;gx+=grid_size) DrawLine(gx,0,gx,sh,WHITE);
-	for(int gy=0;gy<=sh;gy+=grid_size) DrawLine(0,gy,sw,gy,WHITE);
+	for(int gx=0;gx<=sw;gx+=grid_size) DrawLine(gx,0,gx,sh,Fade(WHITE,0.15f));
+	for(int gy=0;gy<=sh;gy+=grid_size) DrawLine(0,gy,sw,gy,Fade(WHITE,0.15f));
 
 	float p_bar_w=300.0f*(ctx->p.display_hp/ctx->p.max_hp);
 	if(p_bar_w<0) p_bar_w=0;
@@ -269,9 +269,10 @@ void draw_game(game_context* ctx) {
 	rlTranslatef(ox,oy,0.01f);
 
 	draw_enemies(&ctx->e,1);
+	draw_player(&ctx->p,ctx->flash_timer);
 
 	for(int i=0;i<ctx->trail_count;i++) {
-		DrawCircleV(ctx->trail[i].pos,ctx->p.radius,Fade(BLUE,ctx->trail[i].life/ctx->trail[i].maxlife));
+		DrawCircleV(ctx->trail[i].pos,ctx->p.radius,Fade(BLUE,ctx->trail[i].life/ctx->trail[i].max_life));
 	}
 
 	draw_particles(ctx->fires,ctx->fire_count);
