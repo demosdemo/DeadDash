@@ -36,7 +36,7 @@ void update_player(player* p,float dt) {
 	p->pos.y+=p->vel.y*dt
 }
 
-void draw_player(player* p) {
+void draw_player(player* p,float flash_timer) {
 	if(p->is_dead) return;
 	
 	float t=1.0f-(p->cold_down_timer/p->cold_down);
@@ -46,7 +46,7 @@ void draw_player(player* p) {
 	Color player_color=ColorLerp(RED,BLUE,t);
 	float current_radius=p->radius;
 
-	if(p->flash_timer>0) {
+	if(flash_timer>0) {
 		player_color=WHITE;
 		current_radius=p->radius*1.3f;
 	}

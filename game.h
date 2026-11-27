@@ -57,7 +57,7 @@ void update_slash(slash* s,float dt);
 void draw_slash(slash* s,player* p);
 
 void update_player(player* p,float dt);
-void draw_player(player* p);
+void draw_player(player* p,float flash_timer);
 
 void update_enemies(enemy* enemies,int count,float dt);
 void draw_enemies(enemiy* enemies,int count);
