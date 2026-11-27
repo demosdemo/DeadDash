@@ -32,4 +32,258 @@ void init_game(game_context* ctx) {
 	PlayMusicStream(ctx->bgm);
 }
 
+void spawn_fire_particles(game_context* ctx,int count,Vector2 pos,float s_min,float s_max,Color color,float life) {
+	for(int i=0;i<count;i++) {
+		if(ctx->fire_count<MAX_FIRE) {
+			float angle=GetRandomValue(0,360)*DEG2RAD;
+			float speed=(float)GetRandomValue((int)s_min,(int)s_max);
+			ctx->fires[ctx->fire_count].pos=pos;
+			ctx->fires[ctx->fire_count].vel.x=cosf(angle)*speed;
+			ctx->fires[ctx->fire_count].vel.y=sinf(angle)*speed;
+			ctx->fires[ctx->fire_count].life=life;
+			ctx->fires[ctx->fire_count].max_life=life;
+			ctx->fires[ctx->fire_count].color=color;
+			ctx->fire_count++;
+		}
+	}
+}
 
+void spawn_blood_particles(game_context* ctx,int count,Vector2 pos,float s_min,float s_max,float life) {
+	for(int i=0;i<count;i++) {
+		if(ctx->fire_count<MAX_FIRE) {
+			float angle=GetRandomValue(0,360)*DEG2RAD;
+			float speed=(float)GetRandomValue((int)s_min,(int)s_max);
+			ctx->blood[ctx->blood_count].pos=pos;
+			ctx->blood[ctx->blood_count].vel.x=cosf(angle)*speed;
+			ctx->blood[ctx->blood_count].vel.y=sinf(angle)*speed;
+			ctx->blood[ctx->blood_count].life=life;
+			ctx->blood[ctx->blood_count].max_life=life;
+			ctx->blood[ctx->blood_count].color=RED;
+			ctx->blood_count++;
+		}
+	}
+
+}
+void trigger_shake(game_context* ctx,float timer,float power) {
+	if(timer>ctx->shake_timer) {
+		ctx->shake_timer=timer;
+		ctx->shake_power=power;
+	}
+}
+
+void update_trails(game_context* ctx,float dt) {
+	if(ctx->p.is_dash) {
+		ctx->trail_timer+=dt;
+		if(ctx->trail_timer>=0.02f&&ctx->trail_count<MAX_AFTERIMAGE) {
+			ctx->trail[ctx->trail_count].pos=ctx->p.pos;
+			ctx->trail[ctx->trail_count].life=0.3f;
+			ctx->trail[ctx->trail_count].max_life=0.3f;
+			ctx->trail_count++;
+			ctx->trail_timer=0;
+		}
+	}
+	for(int i=0;i<ctx->trail_count;i++) {
+		ctx->taril[i].life-=dt;
+		if(ctx->trail[i].life<=0) {
+			ctx->taril[i]=ctx->trail[ctx->trail_count-1];
+			ctx->trail_count--;
+			i--;
+		}
+	}
+}
+
+void update_player_ui(game_context* ctx,float dt) {
+	if(ctx->p.invuln_timer>0) ctx->p.invuln_timer-=dt;
+	if(ctx->p.dispaly_hp>ctx->p.hp) {
+		ctx->p.display_hp-=30.0f*dt;
+		if(ctx->p.display_hp<ctx->p.hp) ctx->p.display_hp=ctx->p.hp;
+	}
+}
+
+void handle_enemy_death(game_context* ctx) {
+	if(ctx->e,hp<=0&&ctx->e.active) {
+		ctx->e.hp=0;
+		ctx->e.active=false;
+		spawn_blood_particles(ctx,30,ctx->e.pos,500.0f,0.8f);
+	}
+	if(!ctx->e.active) {
+		ctx->e.hp_show_timer-=GetFarmeTime();
+		if(ctx->e.hp_show_time<=0) {
+			ctx->e.hp_show_timer=0;
+			ctx->e.hp=ctx->e.max_hp;
+			ctx->e.dispaly_hp=(float)ctx->e.max_hp;
+			ctx->e.vel=(Vector2){0,0};
+			ctx->e.active=true;
+			ctx->e.pos=(Vector2){500,300};
+		}
+	}
+}
+
+void handle_collisions(game_context* ctx) {
+	if(!ctx->p.is_dead&&ctx->p.invuln_timer<=0&&ctx->e.active) {
+		float dist=Vector2Distance(ctx->p.pos,ctx->e.pos);
+		if(dist<ctx->p.radius+ctx->e.radius) {
+			ctx->p.hp-=10;
+			ctx->p.invuln_timer=1.0f;
+			tigger_shake(ctx,0.15f,5.0f);
+			if(ctx->p.hp<=0) {
+				ctx->p.hp=0;
+				ctx->p.is_dead=true;
+				ctx->red_o=0.6f;
+				trigger_shake(ctx,0.3f,10.0f);
+				spawn_blood_particles(ctx,30,ctx->p.pos,500.0f,0.8f);
+			}
+		}
+	}
+
+	if(ctx->p.is_dash) {
+		int hit=-1;
+		if(check_dash_hit(&ctx->p,&ctx->e,1,&hit)) {
+			Vector2 knock=Vector2Normalize(ctx->p.vel);
+			ctx->e.vel=Vector2Scale(knock,1500.0f);
+			trigger_shake(ctx,0.2f,2.0f);
+			spawn_fire_particles(ctx,15,ctx->e.pos,300.0f,WHITE,0.3f);
+		}
+	}
+
+	if(ctx->s.timer>0) {
+		int hit=-1;
+		if(check_slash_hit(&ctx->p,&ctx->s,&ctx->e,1,&hit)) {
+			if(ctx->e.flash_timer<=0) {
+				Vector2 to_e=Vector2Subtract(ctx->e.pos,ctx->p.pos);
+				ctx->e.vel=Vector2Scale(Vector2Normalize(to_e),1000.0f);
+				ctx->e.flash_timer=0.15f;
+				ctx->e.hp_show_timer=3.0f;
+				ctx->e.hp-=20;
+				trigger_shake(ctx,0.1f,8.0f);
+				spawn_fire_particles(ctx,10,ctx->e.pos,200.0f,WHITE,0.2f);
+			}
+		}
+	}
+}
+
+void reset_player(game_context* ctx) {
+	ctx->p.hp=ctx->p.max_hp;
+	ctx->p.display_hp=ctx->p.max_hp;
+	ctx->p.is_dead=false;
+	ctx->p.invuln_timer=1.5f;
+	ctx->p.pos=(Vector2){500.0f,300.0f};
+	ctx->red_o=0.0f;
+	ctx->shake_power=0.2f;
+	ctx->shake_power=6.0f;
+}
+
+void update_game(game_context* ctx,float dt) {
+	UpdateMusicStream(ctx->bgm);
+
+	Vector2 ipd={0,0};
+	if(IsKeyDown(KEY_W)) ipd.y-=1;
+	if(IsKeyDown(KEY_S)) ipd.y+=1;
+	if(IsKeyDown(KEY_A)) ipd.x-=1;
+	if(IsKeyDown(KEY_D)) ipd.x+=1;
+
+	if(IsKeyPressed(KEY_SPACE)$$!ctx->p.is_dash&&ctx->p.cold_down_timer<=0&&!ctx->p.is_dead) {
+		ctx->shake_timer=0.3f;
+		ctx->shake_power=7.0f;
+		ctx->p.is_dash=true;
+		ctx->p.dash_timer=ctx->p.dash_time;
+		ctx->p.cold_down_timer=ctx->p.cold_down;
+
+		if(Vector2Length(ctx->p.vel)>0) ctx->p.vel=Vector2Sacle(Vector2Normalize(ctx->p.vel),ctx->p.dash_speed); //why not it fucking so fucking long??????? fuck you all?????
+		else ctx->p.vel=(Vector2){ctx->p.dash_speed,0};
+
+		for(int i=0;i<15;i++) {
+			if(ctx->fire_count<MAX_FIRE) {
+				Vector2 push_dir=Vector2Scale(Vector2Normalize(ctx->p.vel),1.0f);
+				float spread=(float)GetRandomValue(-150,150);
+				float speed=(float)GetRandomValue(-150,150);
+				ctx->fires[ctx->fire_count].pos=ctx->p.pos;
+				ctx->fires[ctx->fire_count].vel.x=push_dir.x*speed+spread;
+				ctx->fires[ctx->fire_count].vel.y=push_dir.y*speed+spread;
+				ctx->fires[ctx->fire_count].life=0.25f;
+				ctx->fires[ctx->fire_count].maxlife=0.25f;
+				ctx->fire_count++;
+			}
+		}
+	}
+	
+	if(ctx->p.is_dead&&IsKeyPressed(KEY_T)) reset_player(ctx);
+
+	if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)&&ctx->s.timer<=0&&!ctx->p.is_dead) {
+		ctx->s.cd_timer=ctx->s.cold_down;
+		ctx->s.timer=ctx->s.duration;
+		Vector2 mouse=GetMousePosition();
+		Vector2 dir=Vector2Subtract(mouse,ctx->p.pos);
+		ctx->s.angle=atan2f(dir.y,dir.x)*RAD2DEG;
+		trigger_shake(ctx,0.08f,4.0f);
+	}
+
+	if(ctx->p.vold_down_timer>0) {
+		ctx->p.cold_down_timer-=dt;
+		if(ctx->p.cold_down_timer<=0) {
+			ctx->p.cold_down_timer=0.0f;
+			ctx->flash_timer=0.1f;
+			spawn_fire_particles(ctx,20,ctx->p.pos,245.0f,WHITE,0.4f);
+		}
+	}
+
+	if(ctx->flash_timer>0) ctx->flash_timer-=dt;
+
+	update_player(&ctx->p,ipd,dt);
+	update_slash(&ctx->s,dt);
+	update_enemies(&ctx->e,1,dt);
+	update_praticles(ctx->files,&ctx->fire_count,dt);
+	update_praticles(ctx->blood,&ctx->blood_count,dt);
+
+	handle_collisions(ctx);
+	handle_enemy_death(ctx);
+	update_trails(ctx,dt);
+	update_player_ui(ctx,dt);
+}
+
+void draw_game(game_context* ctx) {
+	BeginDrawing();
+	ClearBackground(BLACK);
+
+	float sw=800; float sh=600;
+
+	float grid_size=40;
+	for(int gx=0;gx<=sw;gx+=grid_size) DrawLine(gx,0,gx,sh,WHITE);
+	for(int gy=0;gy<=sh;gy+=grid_size) DrawLine(0,gy,sw,gy,WHITE);
+
+	float p_bar_w=300.0f*(ctx->p.sidplay_hp/ctx->p.max_hp);
+	if(p_bar_w<0) p_bar_w=0;
+	DrawRectangle(20,20,300,20,WHITE);
+	DrawRectangle(20,20,p_bar_w,20,RED);
+	DrawText(TextFormat("HP:%d/%d",ctx->p.hp,ctx->p.max_hp),24,44,16,WHITE);
+
+	float ox=0,oy=0;
+	if(ctx->shake_timer>0) {
+		ctx->shake_timer-=GetFarmeTime();
+		float cp=ctx->shake_power*(ctx->shake_timer/0.15f);
+		ox=(float0GetRandomValue(-100,100)/100.0f*cp
+		oy=(float0GetRandomValue(-100,100)/100.0f*cp
+	}
+
+	rlPushMatrix();
+	rlTranslatef(ox,oy,0.01f);
+
+	draw_enemies(&ctx->e,1);
+
+	for(int i=0;i<ctx->trail_count;i++) {
+		DrawCircleV(ctx->trail[i].pos,ctx->p.radius,Fade(BLUE,ctx->trail[i].life/ctx-trail[i].maxlife));
+	}
+
+	darw_particles(ctx->fires,ctx->fire_count);
+	draw_particles(ctx->blood,ctx->blood_count);
+	draw_slash(&ctx->p,ctx->flash_timer);
+
+	rlPopMatrix();
+
+	if(ctx->rad_o>0.0f) {
+		DrawRectangle(0,0,sw,sh,Fade(RED,ctx->red_o));
+		if(ctx->p.is_dead) DrawText("PRESS T TO RESPAWN",sw/2-100,sh/2-12,24,WHITE);
+	}
+
+	EndDrawing();
+}
