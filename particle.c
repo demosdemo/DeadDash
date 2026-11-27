@@ -23,6 +23,6 @@ void draw_particles(particle* arr,int count) {
 		float size=6.0f*alpha;
 		Vector2 b_pos=(Vector2){arr[i].pos.x-size/2.0f,arr[i].pos.y-size/2.0f};
 		Vector2 b_size={size,size};
-		DrawRextangleV(b_pos,b_size,c);
+		DrawRectangleV(b_pos,b_size,c);
 	}
 }
