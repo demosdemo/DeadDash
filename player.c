@@ -1,6 +1,6 @@
 #include "game.h"
 
-void update_player(player* p,float dt) {
+void update_player(player* p,Vector2 ipd,float dt) {
 	if(p->is_dead) return;
 	if(p->is_dash) {
 		p->dash_timer-=dt;

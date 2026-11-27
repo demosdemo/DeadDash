@@ -1,7 +1,7 @@
 #include "game.h"
 
 void update_slash(slash* s,float dt) {
-	if(s->cold_down_rimer>0) s->cold_down_timer-=dt;
+	if(s->cold_down_timer>0) s->cold_down_timer-=dt;
 	if(s->timer>0) s->timer-=dt;
 }
 

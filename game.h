@@ -43,7 +43,7 @@ typedef struct {
 	int hp,max_hp;
 	float display_hp,invuln_timer;
 	bool is_dead,is_dash;
-	float dash_speed,dash_time,dash_timer,cold_down,cold_down,timer;
+	float dash_speed,dash_time,dash_timer,cold_down,cold_down_timer;
 } player;
 
 typedef struct {
@@ -77,25 +77,25 @@ void init_game(game_context* ctx);
 void update_game(game_context* ctx);
 void draw_game(game_context* ctx);
 void reset_player(game_context* ctx);
-void spawn_fire_particles(game_context* ctx,int count,Vector2 pos,float s_min,floats_max,Color color,float life);
-void spawn_blood_particles(game_context* ctx,int count,Vector2 pos,float s_min,floats_max,float life);
+void spawn_fire_particles(game_context* ctx,int count,Vector2 pos,float s_min,float s_max,Color color,float life);
+void spawn_blood_particles(game_context* ctx,int count,Vector2 pos,float s_min,float s_max,float life);
 void trigger_shake(game_context* ctx,float timer,float power);
 void update_trails(game_context* ctx,float dt);
 void update_player_ui(game_context* ctx,float dt);
 void handle_enemy_death(game_context* ctx);
-void handle_collisions(game_coltext* ctx);
+void handle_collisions(game_context* ctx);
 
 void update_particles(particle* arr,int* count,float dt);
-void draw_particles(particle* arr,int* count);
+void draw_particles(particle* arr,int count);
 
 void update_slash(slash* s,float dt);
 void draw_slash(slash* s,player* p);
 
-void update_player(player* p,float dt);
+void update_player(player* p,Vector2 ipd,float dt);
 void draw_player(player* p,float flash_timer);
 
 void update_enemies(enemy* enemies,int count,float dt);
-void draw_enemies(enemiy* enemies,int count);
+void draw_enemies(enemy* enemies,int count);
 
 bool check_slash_hit(player* p,slash* s,enemy* enemies,int count,int* hit_index);
 bool check_dash_hit(player* p,enemy* enemies,int count,int* hit_index);

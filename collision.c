@@ -5,7 +5,7 @@ bool check_slash_hit(player* p,slash* s,enemy* enemies,int count,int* hit_index)
 	
 	for(int i=0;i<count;i++) {
 		if(!enemies[i].active) continue;
-		float didt=Vector2Distance(p->pos,enemies[i].pos);
+		float dist=Vector2Distance(p->pos,enemies[i].pos);
 		if(dist<s->range+enemies[i].radius) {
 			Vector2 to_enemy=Vector2Subtract(enemies[i].pos,p->pos);
 			float enemy_angle=atan2f(to_enemy.y,to_enemy.x)*RAD2DEG;
