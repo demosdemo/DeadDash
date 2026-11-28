@@ -231,7 +231,7 @@ void update_game(game_context* ctx,float dt) {
 
 	update_player(&ctx->p,ipd,dt);
 	update_slash(&ctx->s,dt);
-	update_enemies(&ctx->e,1,dt);
+	update_enemies(&ctx->e,1,dt,ctx->p.pos);
 	update_particles(ctx->fires,&ctx->fire_count,dt);
 	update_particles(ctx->blood,&ctx->blood_count,dt);
 

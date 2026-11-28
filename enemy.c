@@ -1,8 +1,16 @@
 #include "game.h"
 
-void update_enemies(enemy* enemies,int count,float dt) {
+void update_enemies(enemy* enemies,int count,float dt,Vector2 player_pos) {
 	for(int i=0;i<count;i++) {
 		if(!enemies[i].active) continue;
+
+		float dist=Vector2Distance(enemies[i].pos,player_pos);
+		
+		if(dist<400.0f&&dist>enemies[i].radius+10.0f) {
+			Vector2 dir=Vector2Normalize(Vector2Subtract(player_pos,enemies[i].pos));
+			enemies[i].pos.x+=dir.x*80.0f*dt;
+			enemies[i].pos.y+=dir.y*80.0f*dt;
+		}
 
 		enemies[i].pos.x+=enemies[i].vel.x*dt;
 		enemies[i].pos.y+=enemies[i].vel.y*dt;

@@ -51,6 +51,19 @@ typedef struct {
 } slash;
 
 typedef struct {
+	Vector2 pos;
+	float radius;
+	bool active;
+	float bob_timer;
+} drop_item;
+
+typedef struct {
+	int current_room_x;
+	int current_room_y;
+	bool is_cleared;
+} room_state;
+
+typedef struct {
 	player p;
 	slash s;
 	enemy e;
@@ -71,6 +84,9 @@ typedef struct {
 	float red_o;
 
 	Music bgm;
+
+	//drop_item skill_drop;
+	//room_state room;
 } game_context;
 
 void init_game(game_context* ctx);
@@ -94,7 +110,7 @@ void draw_slash(slash* s,player* p);
 void update_player(player* p,Vector2 ipd,float dt);
 void draw_player(player* p,float flash_timer);
 
-void update_enemies(enemy* enemies,int count,float dt);
+void update_enemies(enemy* enemies,int count,float dt,Vector2 player_pos);
 void draw_enemies(enemy* enemies,int count);
 
 bool check_slash_hit(player* p,slash* s,enemy* enemies,int count,int* hit_index);
