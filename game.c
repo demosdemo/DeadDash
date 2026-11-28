@@ -30,6 +30,11 @@ void init_game(game_context* ctx) {
 
 	ctx->bgm=LoadMusicStream("assets/traveler.ogg");
 	PlayMusicStream(ctx->bgm);
+
+	ctx->skill_drop.active  =false;
+	ctx->room.current_room_x=0;
+	ctx->room.current_room_y=0;
+	ctx->room.is_cleared    =false;
 }
 
 void spawn_fire_particles(game_context* ctx,int count,Vector2 pos,float s_min,float s_max,Color color,float life) {
@@ -105,6 +110,12 @@ void handle_enemy_death(game_context* ctx) {
 		ctx->e.hp=0;
 		ctx->e.active=false;
 		spawn_blood_particles(ctx,30,ctx->e.pos,200.0f,500.0f,0.8f);
+
+		if(GetRandomValue(0,4)==0) {
+			ctx->skill_drop.active=true;
+			ctx->skill_drop.pos=ctx->e.pos;
+			ctx->skill_drop.radius=5.0f;
+		}
 	}
 	if(!ctx->e.active) {
 		ctx->e.hp_show_timer-=GetFrameTime();
@@ -239,6 +250,64 @@ void update_game(game_context* ctx,float dt) {
 	handle_enemy_death(ctx);
 	update_trails(ctx,dt);
 	update_player_ui(ctx,dt);
+
+	if(ctx->skill_drop.active) {
+		ctx->skill_drop.bob_timer+=dt*5.0f;
+		float dist=Vector2Distance(ctx->p.pos,ctx->skill_drop.pos);
+		if(dist<ctx->p.radius+ctx->skill_drop.radius) {
+			ctx->skill_drop.active=false;
+
+			int type=GetRandomValue(0,2);
+			if(type==0) {
+				ctx->p.max_hp+=10;
+				ctx->p.hp=ctx->p.max_hp;
+				ctx->p.display_hp=ctx->p.max_hp;
+			} else if(type==1) {
+				ctx->p.speed+=30.0f;
+			} else {
+				ctx->s.range+=15.0f;
+			}
+		}
+	}
+
+	if(!ctx->e.active) {
+		ctx->room.is_cleared=true;
+	}
+	
+	if(ctx->room.is_cleared) {
+		bool moved=false;
+		if(ctx->p.pos.x>800) {
+			ctx->room.current_room_x++;
+			ctx->p.pos.x=10;
+			moved=true;
+		} else if(ctx->p.pos.x<0) {
+			ctx->room.current_room_x--;
+			ctx->p.pos.x=790;
+			moved=true;
+		} else if(ctx->p.pos.y>600) {
+			ctx->room.current_room_y++;
+			ctx->p.pos.y=10;
+			moved=true;
+		} else if(ctx->p.pos.y<0) {
+			ctx->room.current_room_y--;
+			ctx->p.pos.y=590;
+			moved=true;
+		}
+
+		if(moved) {
+			ctx->room.is_cleared=false;
+			ctx->e.active=true;
+			ctx->e.pos=(Vector2){400,300};
+			int difficulty=abs(ctx->room.current_room_x)+abs(ctx->room.current_room_y);
+			ctx->e.max_hp=100+difficulty*20;
+			ctx->e.hp=ctx->e.max_hp;
+		} else {
+			if(ctx->p.pos.x<ctx->p.radius) ctx->p.pos.x=ctx->p.radius;
+			//if(ctx->p.pos.x>800-ctx->p.radius) ctx->p.pos.x=800-ctx->p.radius;
+			if(ctx->p.pos.y<ctx->p.radius) ctx->p.pos.y=ctx->p.radius;
+			//if(ctx->p.pos.y>600-ctx->p.radius) ctx->p.pos.y=600-ctx->p.radius;
+		}
+	}
 }
 
 void draw_game(game_context* ctx) {
@@ -256,6 +325,7 @@ void draw_game(game_context* ctx) {
 	DrawRectangle(20,20,300,20,WHITE);
 	DrawRectangle(20,20,p_bar_w,20,RED);
 	DrawText(TextFormat("HP:%d/%d",ctx->p.hp,ctx->p.max_hp),24,44,16,WHITE);
+	DrawText(TextFormat("Room:[%d,%d]",ctx->room.current_room_x,ctx->room.current_room_y),20,80,20,WHITE);
 
 	float ox=0,oy=0;
 	if(ctx->shake_timer>0) {
@@ -278,6 +348,24 @@ void draw_game(game_context* ctx) {
 	draw_particles(ctx->fires,ctx->fire_count);
 	draw_particles(ctx->blood,ctx->blood_count);
 	draw_slash(&ctx->s,&ctx->p);
+
+	if(ctx->skill_drop.active) {
+		float offset_y=sinf(ctx->skill_drop.bob_timer)*5.0f;
+		DrawCircleV((Vector2){ctx->skill_drop.pos.x,ctx->skill_drop.pos.y+offset_y},ctx->skill_drop.radius,GOLD);
+	}
+
+	if(!ctx->room.is_cleared) {
+		DrawRectangleLinesEx((Rectangle){0,0,800,600},10,WHITE);
+	} else {
+		DrawRectangle(0,0,300,10,WHITE);
+		DrawRectangle(0,590,300,10,WHITE);
+		DrawRectangle(0,0,10,200,WHITE);
+		DrawRectangle(790,0,10,200,WHITE);
+		DrawRectangle(500,0,300,10,WHITE);
+		DrawRectangle(500,590,300,10,WHITE);
+		DrawRectangle(0,400,10,200,WHITE);
+		DrawRectangle(790,400,10,600,WHITE);
+	}
 
 	rlPopMatrix();
 

@@ -8,7 +8,7 @@
 #include <stdio.h>
 #include <dirent.h>
 #include <string.h>
-
+#include <stdlib.h>
 #define MAX_AFTERIMAGE 10
 #define MAX_FIRE 1024
 #define MAX_ENEMIES 1
@@ -85,8 +85,8 @@ typedef struct {
 
 	Music bgm;
 
-	//drop_item skill_drop;
-	//room_state room;
+	drop_item skill_drop;
+	room_state room;
 } game_context;
 
 void init_game(game_context* ctx);
