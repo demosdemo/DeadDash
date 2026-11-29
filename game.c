@@ -212,7 +212,7 @@ void update_game(game_context* ctx,float dt) {
 	if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)&&ctx->s.timer<=0&&!ctx->p.is_dead) {
 		ctx->s.cold_down_timer=ctx->s.cold_down;
 		ctx->s.timer=ctx->s.duration;
-		Vector2 mouse=GetMousePosition();
+		Vector2 mouse=ctx->mouse_pos;
 		Vector2 dir=Vector2Subtract(mouse,ctx->p.pos);
 		ctx->s.angle=atan2f(dir.y,dir.x)*RAD2DEG;
 		trigger_shake(ctx,0.08f,4.0f);
@@ -226,6 +226,8 @@ void update_game(game_context* ctx,float dt) {
 			spawn_fire_particles(ctx,20,ctx->p.pos,200.0f,245.0f,WHITE,0.4f);
 		}
 	}
+
+	if(IsKeyPressed(KEY_F11)) ToggleFullscreen();
 
 	if(ctx->flash_timer>0) ctx->flash_timer-=dt;
 
@@ -329,7 +331,6 @@ void update_game(game_context* ctx,float dt) {
 }
 
 void draw_game(game_context* ctx) {
-	BeginDrawing();
 	ClearBackground(BLACK);
 
 	float sw=800; float sh=600;
@@ -337,13 +338,6 @@ void draw_game(game_context* ctx) {
 	float grid_size=40;
 	for(int gx=0;gx<=sw;gx+=grid_size) DrawLine(gx,0,gx,sh,Fade(WHITE,0.15f));
 	for(int gy=0;gy<=sh;gy+=grid_size) DrawLine(0,gy,sw,gy,Fade(WHITE,0.15f));
-
-	//float p_bar_w=300.0f*(ctx->p.display_hp/ctx->p.max_hp);
-	//if(p_bar_w<0) p_bar_w=0;
-	//DrawRectangle(20,20,300,20,WHITE);
-	//DrawRectangle(20,20,p_bar_w,20,RED);
-	//DrawText(TextFormat("HP:%d/%d",ctx->p.hp,ctx->p.max_hp),24,44,16,WHITE);
-	//DrawText(TextFormat("Room:[%d,%d]",ctx->room.current_room_x,ctx->room.current_room_y),20,80,20,WHITE);
 
 	float ox=0,oy=0;
 	if(ctx->shake_timer>0) {
@@ -382,7 +376,7 @@ void draw_game(game_context* ctx) {
 		DrawRectangle(500,0,300,10,WHITE);
 		DrawRectangle(500,590,300,10,WHITE);
 		DrawRectangle(0,400,10,200,WHITE);
-		DrawRectangle(790,400,10,600,WHITE);
+		DrawRectangle(790,400,10,200,WHITE);
 	}
 
 	rlPopMatrix();
@@ -399,5 +393,4 @@ void draw_game(game_context* ctx) {
 		if(ctx->p.is_dead) DrawText("PRESS T TO RESPAWN",sw/2-100,sh/2-12,24,WHITE);
 	}
 
-	EndDrawing();
 }

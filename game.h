@@ -8,11 +8,14 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+
 #define MAX_AFTERIMAGE 10
 #define MAX_FIRE 1024
 #define MAX_ENEMIES 1
 #define MAX_BLOOD 1024
 #define MAX_GRID 300
+#define GW 800
+#define GH 600
 
 typedef struct {
 	Vector2 pos;
@@ -86,6 +89,8 @@ typedef struct {
 
 	drop_item skill_drop;
 	room_state room;
+
+	Vector2 mouse_pos;
 } game_context;
 
 void init_game(game_context* ctx);
