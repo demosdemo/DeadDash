@@ -117,17 +117,6 @@ void handle_enemy_death(game_context* ctx) {
 			ctx->skill_drop.radius=5.0f;
 		}
 	}
-	if(!ctx->e.active) {
-		ctx->e.hp_show_timer-=GetFrameTime();
-		if(ctx->e.hp_show_timer<=0) {
-			ctx->e.hp_show_timer=0;
-			ctx->e.hp=ctx->e.max_hp;
-			ctx->e.display_hp=(float)ctx->e.max_hp;
-			ctx->e.vel=(Vector2){0,0};
-			ctx->e.active=true;
-			ctx->e.pos=(Vector2){500,300};
-		}
-	}
 }
 
 void handle_collisions(game_context* ctx) {
@@ -180,7 +169,7 @@ void reset_player(game_context* ctx) {
 	ctx->p.invuln_timer=1.5f;
 	ctx->p.pos=(Vector2){500.0f,300.0f};
 	ctx->red_o=0.0f;
-	ctx->shake_power=0.2f;
+	ctx->shake_timer=0.2f;
 	ctx->shake_power=6.0f;
 }
 
@@ -274,24 +263,53 @@ void update_game(game_context* ctx,float dt) {
 		ctx->room.is_cleared=true;
 	}
 	
+	float wall_size=10.0f;
+	float door_start=300.0f;
+	float door_end=500.0f;
+	float door_lr_start=200.0f;
+	float door_lr_end=400.0f;
+
 	if(ctx->room.is_cleared) {
 		bool moved=false;
-		if(ctx->p.pos.x>800) {
-			ctx->room.current_room_x++;
-			ctx->p.pos.x=10;
-			moved=true;
-		} else if(ctx->p.pos.x<0) {
-			ctx->room.current_room_x--;
-			ctx->p.pos.x=790;
-			moved=true;
-		} else if(ctx->p.pos.y>600) {
-			ctx->room.current_room_y++;
-			ctx->p.pos.y=10;
-			moved=true;
-		} else if(ctx->p.pos.y<0) {
-			ctx->room.current_room_y--;
-			ctx->p.pos.y=590;
-			moved=true;
+		
+		if(!moved&&ctx->p.pos.y<wall_size+ctx->p.radius) {
+			if(ctx->p.pos.x>door_start&&ctx->p.pos.x<door_end) {
+				ctx->room.current_room_y--;
+				ctx->p.pos.y=590;
+				moved=true;
+			} else {
+				ctx->p.pos.y=wall_size+ctx->p.radius;
+			}
+		}
+
+		if(!moved&&ctx->p.pos.y>600-wall_size-ctx->p.radius) {
+			if(ctx->p.pos.x>door_start&&ctx->p.pos.x<door_end) {
+				ctx->room.current_room_y++;
+				ctx->p.pos.y=10;
+				moved=true;
+			} else {
+				ctx->p.pos.y=600-wall_size-ctx->p.radius;
+			}
+		}
+
+		if(!moved&&ctx->p.pos.x<wall_size+ctx->p.radius) {
+			if(ctx->p.pos.y>door_lr_start&&ctx->p.pos.y<door_lr_end) {
+				ctx->room.current_room_x--;
+				ctx->p.pos.x=790;
+				moved=true;
+			} else {
+				ctx->p.pos.x=wall_size+ctx->p.radius;
+			}
+		}
+
+		if(!moved&&ctx->p.pos.x>800-wall_size-ctx->p.radius) {
+			if(ctx->p.pos.y>door_lr_start&&ctx->p.pos.y<door_lr_end) {
+				ctx->room.current_room_x++;
+				ctx->p.pos.x=10;
+				moved=true;
+			} else {
+				ctx->p.pos.x=800-wall_size-ctx->p.radius;
+			}
 		}
 
 		if(moved) {
@@ -301,12 +319,12 @@ void update_game(game_context* ctx,float dt) {
 			int difficulty=abs(ctx->room.current_room_x)+abs(ctx->room.current_room_y);
 			ctx->e.max_hp=100+difficulty*20;
 			ctx->e.hp=ctx->e.max_hp;
-		} else {
-			if(ctx->p.pos.x<ctx->p.radius) ctx->p.pos.x=ctx->p.radius;
-			//if(ctx->p.pos.x>800-ctx->p.radius) ctx->p.pos.x=800-ctx->p.radius;
-			if(ctx->p.pos.y<ctx->p.radius) ctx->p.pos.y=ctx->p.radius;
-			//if(ctx->p.pos.y>600-ctx->p.radius) ctx->p.pos.y=600-ctx->p.radius;
 		}
+	} else {
+		if(ctx->p.pos.x<wall_size+ctx->p.radius) ctx->p.pos.x=wall_size+ctx->p.radius;
+		if(ctx->p.pos.x>800-wall_size-ctx->p.radius) ctx->p.pos.x=800-wall_size-ctx->p.radius;
+		if(ctx->p.pos.y<wall_size+ctx->p.radius) ctx->p.pos.y=wall_size+ctx->p.radius;
+		if(ctx->p.pos.y>600-wall_size-ctx->p.radius) ctx->p.pos.y=600-wall_size-ctx->p.radius;
 	}
 }
 
@@ -320,12 +338,12 @@ void draw_game(game_context* ctx) {
 	for(int gx=0;gx<=sw;gx+=grid_size) DrawLine(gx,0,gx,sh,Fade(WHITE,0.15f));
 	for(int gy=0;gy<=sh;gy+=grid_size) DrawLine(0,gy,sw,gy,Fade(WHITE,0.15f));
 
-	float p_bar_w=300.0f*(ctx->p.display_hp/ctx->p.max_hp);
-	if(p_bar_w<0) p_bar_w=0;
-	DrawRectangle(20,20,300,20,WHITE);
-	DrawRectangle(20,20,p_bar_w,20,RED);
-	DrawText(TextFormat("HP:%d/%d",ctx->p.hp,ctx->p.max_hp),24,44,16,WHITE);
-	DrawText(TextFormat("Room:[%d,%d]",ctx->room.current_room_x,ctx->room.current_room_y),20,80,20,WHITE);
+	//float p_bar_w=300.0f*(ctx->p.display_hp/ctx->p.max_hp);
+	//if(p_bar_w<0) p_bar_w=0;
+	//DrawRectangle(20,20,300,20,WHITE);
+	//DrawRectangle(20,20,p_bar_w,20,RED);
+	//DrawText(TextFormat("HP:%d/%d",ctx->p.hp,ctx->p.max_hp),24,44,16,WHITE);
+	//DrawText(TextFormat("Room:[%d,%d]",ctx->room.current_room_x,ctx->room.current_room_y),20,80,20,WHITE);
 
 	float ox=0,oy=0;
 	if(ctx->shake_timer>0) {
@@ -368,6 +386,13 @@ void draw_game(game_context* ctx) {
 	}
 
 	rlPopMatrix();
+
+	float p_bar_w=300.0f*(ctx->p.display_hp/ctx->p.max_hp);
+	if(p_bar_w<0) p_bar_w=0;
+	DrawRectangle(20,20,300,20,WHITE);
+	DrawRectangle(20,20,p_bar_w,20,RED);
+	DrawText(TextFormat("HP:%d/%d",ctx->p.hp,ctx->p.max_hp),24,44,16,WHITE);
+	DrawText(TextFormat("Room:[%d,%d]",ctx->room.current_room_x,ctx->room.current_room_y),20,80,20,WHITE);
 
 	if(ctx->red_o>0.0f) {
 		DrawRectangle(0,0,sw,sh,Fade(RED,ctx->red_o));
