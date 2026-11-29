@@ -6,7 +6,6 @@
 #include "rlgl.h"
 #include <math.h>
 #include <stdio.h>
-#include <dirent.h>
 #include <string.h>
 #include <stdlib.h>
 #define MAX_AFTERIMAGE 10
