@@ -24,6 +24,26 @@ void update_enemies(enemy* enemies,int count,float dt,Vector2 player_pos) {
 			enemies[i].display_hp-=100.0f*dt;
 			if(enemies[i].display_hp<enemies[i].hp) enemies[i].display_hp=enemies[i].hp;
 		}
+
+		float wall_size=10.0f;
+		float min_bound=wall_size+enemies[i].radius;
+		float max_x=800.0f-wall_size-enemies[i].radius;
+		float max_y=600.0f-wall_size-enemies[i].radius;
+
+		if(enemies[i].pos.x<min_bound) {
+			enemies[i].pos.x=min_bound;
+			enemies[i].vel.x=-enemies[i].vel.x*0.5f;
+		} else if(enemies[i].pos.x>max_x) {
+			enemies[i].pos.x=max_x;
+			enemies[i].vel.x=-enemies[i].vel.x*0.5f;
+		}
+		if(enemies[i].pos.y<min_bound) {
+			enemies[i].pos.y=min_bound;
+			enemies[i].vel.y=-enemies[i].vel.y*0.5f;
+		} else if(enemies[i].pos.y>max_y) {
+			enemies[i].pos.y=max_y;
+			enemies[i].vel.y=-enemies[i].vel.y*0.5f;
+		}
 	}
 }
 
