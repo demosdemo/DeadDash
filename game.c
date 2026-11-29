@@ -32,9 +32,7 @@ void init_game(game_context* ctx) {
 	PlayMusicStream(ctx->bgm);
 
 	ctx->skill_drop.active  =false;
-	ctx->room.current_room_x=0;
-	ctx->room.current_room_y=0;
-	ctx->room.is_cleared    =false;
+	init_room(&ctx->room);
 }
 
 void spawn_fire_particles(game_context* ctx,int count,Vector2 pos,float s_min,float s_max,Color color,float life) {
@@ -116,6 +114,10 @@ void handle_enemy_death(game_context* ctx) {
 			ctx->skill_drop.pos=ctx->e.pos;
 			ctx->skill_drop.radius=5.0f;
 		}
+	}
+
+	if(ctx->e.hp<=0) {
+		ctx->room.map[ctx->room.grid_x][ctx->room.grid_y]=0;
 	}
 }
 
@@ -241,8 +243,9 @@ void update_game(game_context* ctx,float dt) {
 	handle_enemy_death(ctx);
 	update_trails(ctx,dt);
 	update_player_ui(ctx,dt);
+	update_room(ctx,10.0f);
 
-	if(ctx->skill_drop.active) {
+	/*if(ctx->skill_drop.active) {
 		ctx->skill_drop.bob_timer+=dt*5.0f;
 		float dist=Vector2Distance(ctx->p.pos,ctx->skill_drop.pos);
 		if(dist<ctx->p.radius+ctx->skill_drop.radius) {
@@ -327,7 +330,9 @@ void update_game(game_context* ctx,float dt) {
 		if(ctx->p.pos.x>800-wall_size-ctx->p.radius) ctx->p.pos.x=800-wall_size-ctx->p.radius;
 		if(ctx->p.pos.y<wall_size+ctx->p.radius) ctx->p.pos.y=wall_size+ctx->p.radius;
 		if(ctx->p.pos.y>600-wall_size-ctx->p.radius) ctx->p.pos.y=600-wall_size-ctx->p.radius;
-	}
+	}*/
+
+
 }
 
 void draw_game(game_context* ctx) {
@@ -360,8 +365,9 @@ void draw_game(game_context* ctx) {
 	draw_particles(ctx->fires,ctx->fire_count);
 	draw_particles(ctx->blood,ctx->blood_count);
 	draw_slash(&ctx->s,&ctx->p);
+	draw_room(ctx,10.0f);
 
-	if(ctx->skill_drop.active) {
+	/*if(ctx->skill_drop.active) {
 		float offset_y=sinf(ctx->skill_drop.bob_timer)*5.0f;
 		DrawCircleV((Vector2){ctx->skill_drop.pos.x,ctx->skill_drop.pos.y+offset_y},ctx->skill_drop.radius,GOLD);
 	}
@@ -377,7 +383,7 @@ void draw_game(game_context* ctx) {
 		DrawRectangle(500,590,300,10,WHITE);
 		DrawRectangle(0,400,10,200,WHITE);
 		DrawRectangle(790,400,10,200,WHITE);
-	}
+	}*/
 
 	rlPopMatrix();
 
@@ -386,7 +392,7 @@ void draw_game(game_context* ctx) {
 	DrawRectangle(20,20,300,20,WHITE);
 	DrawRectangle(20,20,p_bar_w,20,RED);
 	DrawText(TextFormat("HP:%d/%d",ctx->p.hp,ctx->p.max_hp),24,44,16,WHITE);
-	DrawText(TextFormat("Room:[%d,%d]",ctx->room.current_room_x,ctx->room.current_room_y),20,80,20,WHITE);
+	//DrawText(TextFormat("Room:[%d,%d]",ctx->room.current_floor.x,ctx->room.current_floor.y),20,80,20,WHITE);
 
 	if(ctx->red_o>0.0f) {
 		DrawRectangle(0,0,sw,sh,Fade(RED,ctx->red_o));

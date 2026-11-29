@@ -16,6 +16,8 @@
 #define MAX_GRID 300
 #define GW 800
 #define GH 600
+#define MAP_SIZE 5
+#define SUPPLY_FLOOR_INTERVAL 5
 
 typedef struct {
 	Vector2 pos;
@@ -60,9 +62,14 @@ typedef struct {
 } drop_item;
 
 typedef struct {
-	int current_room_x;
-	int current_room_y;
+	int current_floor;
+	int grid_x,grid_y;
 	bool is_cleared;
+	bool is_supply_room;
+	int map[MAP_SIZE][MAP_SIZE];
+
+	int exit_x;
+	int exit_y;
 } room_state;
 
 typedef struct {
@@ -119,5 +126,10 @@ void draw_enemies(enemy* enemies,int count);
 
 bool check_slash_hit(player* p,slash* s,enemy* enemies,int count,int* hit_index);
 bool check_dash_hit(player* p,enemy* enemies,int count,int* hit_index);
+
+void init_room(room_state* room);
+void generate_room_floor(room_state* room);
+void update_room(game_context* ctx,float wall_size);
+void draw_room(game_context* ctx,float wall_size);
 
 #endif
