@@ -13,7 +13,7 @@ bool check_slash_hit(player* p,slash* s,enemy* enemies,int count,int* hit_index)
 			while(angle_diff>180.0f) angle_diff-=360.0f;
 			while(angle_diff<-180.0f) angle_diff+=360.0f;
 
-			if(fabsf(angle_diff)<=30.0f) {
+			if(fabsf(angle_diff)<=60.0f) {
 				*hit_index=i;
 				return true;
 			}

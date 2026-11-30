@@ -114,9 +114,6 @@ void handle_enemy_death(game_context* ctx) {
 			ctx->skill_drop.pos=ctx->e.pos;
 			ctx->skill_drop.radius=5.0f;
 		}
-	}
-
-	if(ctx->e.hp<=0) {
 		ctx->room.map[ctx->room.grid_x][ctx->room.grid_y]=0;
 	}
 }
@@ -245,7 +242,7 @@ void update_game(game_context* ctx,float dt) {
 	update_player_ui(ctx,dt);
 	update_room(ctx,10.0f);
 
-	/*if(ctx->skill_drop.active) {
+	if(ctx->skill_drop.active) {
 		ctx->skill_drop.bob_timer+=dt*5.0f;
 		float dist=Vector2Distance(ctx->p.pos,ctx->skill_drop.pos);
 		if(dist<ctx->p.radius+ctx->skill_drop.radius) {
@@ -264,7 +261,7 @@ void update_game(game_context* ctx,float dt) {
 		}
 	}
 
-	if(!ctx->e.active) {
+	/*if(!ctx->e.active) {
 		ctx->room.is_cleared=true;
 	}
 	
@@ -365,14 +362,13 @@ void draw_game(game_context* ctx) {
 	draw_particles(ctx->fires,ctx->fire_count);
 	draw_particles(ctx->blood,ctx->blood_count);
 	draw_slash(&ctx->s,&ctx->p);
-	draw_room(ctx,10.0f);
 
-	/*if(ctx->skill_drop.active) {
+	if(ctx->skill_drop.active) {
 		float offset_y=sinf(ctx->skill_drop.bob_timer)*5.0f;
 		DrawCircleV((Vector2){ctx->skill_drop.pos.x,ctx->skill_drop.pos.y+offset_y},ctx->skill_drop.radius,GOLD);
 	}
 
-	if(!ctx->room.is_cleared) {
+	/*if(!ctx->room.is_cleared) {
 		DrawRectangleLinesEx((Rectangle){0,0,800,600},10,WHITE);
 	} else {
 		DrawRectangle(0,0,300,10,WHITE);
@@ -392,6 +388,7 @@ void draw_game(game_context* ctx) {
 	DrawRectangle(20,20,300,20,WHITE);
 	DrawRectangle(20,20,p_bar_w,20,RED);
 	DrawText(TextFormat("HP:%d/%d",ctx->p.hp,ctx->p.max_hp),24,44,16,WHITE);
+	draw_room(ctx,10.0f);
 	//DrawText(TextFormat("Room:[%d,%d]",ctx->room.current_floor.x,ctx->room.current_floor.y),20,80,20,WHITE);
 
 	if(ctx->red_o>0.0f) {

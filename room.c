@@ -40,22 +40,22 @@ void update_room(game_context* ctx,float wall_size) {
 		ctx->room.grid_y--;
 		if(ctx->room.grid_y<0) ctx->room.grid_y=MAP_SIZE-1;
 		ctx->p.pos.y=GH-wall_size-ctx->p.radius-20;
-		ctx->p.vel.y*=-0.5f;
+		//ctx->p.vel.y*=-0.5f;
 	} else if(ctx->p.pos.y>GH-wall_size-ctx->p.radius) {
 		ctx->room.grid_y++;
 		if(ctx->room.grid_y>=MAP_SIZE) ctx->room.grid_y=0;
 		ctx->p.pos.y=wall_size+ctx->p.radius+20;
-		ctx->p.vel.y*=-0.5f;
+		//ctx->p.vel.y*=-0.5f;
 	} else if(ctx->p.pos.x<wall_size+ctx->p.radius) {
 		ctx->room.grid_x--;
 		if(ctx->room.grid_x<0) ctx->room.grid_x=MAP_SIZE-1;
 		ctx->p.pos.x=GW-wall_size-ctx->p.radius-20;
-		ctx->p.vel.x*=-0.5f;
+		//ctx->p.vel.x*=-0.5f;
 	} else if(ctx->p.pos.x>GW-wall_size-ctx->p.radius) {
 		ctx->room.grid_x++;
 		if(ctx->room.grid_x>=MAP_SIZE) ctx->room.grid_x=0;
 		ctx->p.pos.x=wall_size+ctx->p.radius+20;
-		ctx->p.vel.x*=-0.5f;
+		//ctx->p.vel.x*=-0.5f;
 	}
 
 	if(!ctx->room.is_supply_room) {
@@ -82,21 +82,23 @@ void update_room(game_context* ctx,float wall_size) {
 
 	if(ctx->room.is_cleared||ctx->room.is_supply_room) {
 		bool is_on_exit_room=(ctx->room.grid_x==ctx->room.exit_x&&ctx->room.grid_y==ctx->room.exit_y);
-
-		float dist=Vector2Distance(ctx->p.pos,(Vector2){400,300});
-		if(is_on_exit_room&&dist<30.0f) {
-			ctx->room.current_floor++;
-			generate_room_floor(&ctx->room);
-			ctx->p.pos=(Vector2){400,450};
-			ctx->room.is_cleared=false;
-			ctx->e.active=false;
-			ctx->e.hp=0;
-			if(ctx->room.is_supply_room) {
-				ctx->p.max_hp+=10;
-				ctx->p.hp=ctx->p.max_hp;
-				ctx->p.display_hp=ctx->p.max_hp;
-				ctx->s.range+=10.0f;
+		
+		if(is_on_exit_room||ctx->room.is_supply_room) {
+			float dist=Vector2Distance(ctx->p.pos,(Vector2){400,300});
+			if((is_on_exit_room||ctx->room.is_supply_room)&&dist<30.0f) {
+				ctx->room.current_floor++;
+				generate_room_floor(&ctx->room);
+				ctx->p.pos=(Vector2){400,450};
+				ctx->room.is_cleared=false;
+				ctx->e.active=false;
+				ctx->e.hp=0;
+				if(ctx->room.is_supply_room) {
+					ctx->p.max_hp+=10;
+					ctx->p.hp=ctx->p.max_hp;
+					ctx->p.display_hp=ctx->p.max_hp;
+					ctx->s.range+=10.0f;
 				spawn_fire_particles(ctx,40,ctx->p.pos,100,300,GREEN,0.8f);
+				}
 			}
 		}
 	}
@@ -108,9 +110,16 @@ void draw_room(game_context* ctx,float wall_size) {
 	//} else {
 		DrawRectangleLinesEx((Rectangle){0,0,GW,GH},wall_size,GREEN);
 	}
+	
+	bool can_exit=false;
 
-	if((ctx->room.is_cleared||ctx->room.is_supply_room)&&ctx->room.grid_x==ctx->room.exit_x&&
-			ctx->room.grid_y==ctx->room.exit_y) {
+	if(ctx->room.is_supply_room) {
+		can_exit=true;
+	} else if(ctx->room.is_cleared&&ctx->room.grid_x==ctx->room.exit_x&&ctx->room.grid_y==ctx->room.exit_y) {
+		can_exit=true;
+	}
+
+	if(can_exit) {
 		DrawCircleV((Vector2){400,300},20,Fade(BLUE,0.5f));
 		DrawCircleLines(400,300,30,BLUE);
 		DrawText("ENTER",375,310,10,WHITE);
