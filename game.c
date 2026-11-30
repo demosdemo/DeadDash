@@ -29,7 +29,7 @@ void init_game(game_context* ctx) {
 
 	for(int i=0;i<MAX_FIRE;i++) ctx->fires[i].color=WHITE;
 
-	ctx->bgm=LoadMusicStream("assets/traveler.ogg");
+	ctx->bgm=LoadMusicStream("assets/explore.mp3");
 	PlayMusicStream(ctx->bgm);
 
 	ctx->skill_drop.active  =false;
