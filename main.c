@@ -2,7 +2,7 @@
 
 int main() {
 	SetConfigFlags(FLAG_WINDOW_HIGHDPI);
-	InitWindow(800,600,"DeadDash:v0.2_r1");
+	InitWindow(800,600,"DeadDash:v0.3");
 
 	InitAudioDevice();
 	SetTargetFPS(60);
