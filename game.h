@@ -44,7 +44,7 @@ typedef struct {
 typedef struct {
 	Vector2 pos,vel;
 	float radius,speed,accel;
-	int hp,max_hp;
+	int hp,max_hp,attact;
 	float display_hp,invuln_timer;
 	bool is_dead,is_dash;
 	float dash_speed,dash_time,dash_timer,cold_down,cold_down_timer;

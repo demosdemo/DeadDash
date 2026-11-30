@@ -5,6 +5,7 @@ void init_game(game_context* ctx) {
 	ctx->p.pos       =(Vector2){400.0f,300.0f};
 	ctx->p.hp        =20;
 	ctx->p.max_hp    =20;
+	ctx->p.attact    =20;
 	ctx->p.display_hp=20.0f;
 	ctx->p.radius    =10.0f;
 	ctx->p.speed     =300.0f;
@@ -153,7 +154,7 @@ void handle_collisions(game_context* ctx) {
 				ctx->e.vel=Vector2Scale(Vector2Normalize(to_e),1000.0f);
 				ctx->e.flash_timer=0.15f;
 				ctx->e.hp_show_timer=3.0f;
-				ctx->e.hp-=20;
+				ctx->e.hp-=ctx->p.attact;
 				trigger_shake(ctx,0.1f,8.0f);
 				spawn_fire_particles(ctx,10,ctx->e.pos,100.0f,200.0f,WHITE,0.2f);
 			}
@@ -254,7 +255,7 @@ void update_game(game_context* ctx,float dt) {
 				ctx->p.hp=ctx->p.max_hp;
 				ctx->p.display_hp=ctx->p.max_hp;
 			} else if(type==1) {
-				ctx->p.speed+=30.0f;
+				ctx->p.attact+=20.0f;
 			} else {
 				ctx->s.range+=15.0f;
 			}
