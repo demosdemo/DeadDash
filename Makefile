@@ -1,5 +1,5 @@
 CC = gcc
-CFLAGS = -Wall -std=c11
+CFLAGS = -Ofast -Wall -std=c11 -flto
 LIBS = -lm -lX11 -lraylib
 TARGET = g
 
