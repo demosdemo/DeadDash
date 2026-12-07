@@ -261,76 +261,6 @@ void update_game(game_context* ctx,float dt) {
 			}
 		}
 	}
-
-	/*if(!ctx->e.active) {
-		ctx->room.is_cleared=true;
-	}
-	
-	float wall_size=10.0f;
-	float door_start=300.0f;
-	float door_end=500.0f;
-	float door_lr_start=200.0f;
-	float door_lr_end=400.0f;
-
-	if(ctx->room.is_cleared) {
-		bool moved=false;
-		
-		if(!moved&&ctx->p.pos.y<wall_size+ctx->p.radius) {
-			if(ctx->p.pos.x>door_start&&ctx->p.pos.x<door_end) {
-				ctx->room.current_room_y--;
-				ctx->p.pos.y=590;
-				moved=true;
-			} else {
-				ctx->p.pos.y=wall_size+ctx->p.radius;
-			}
-		}
-
-		if(!moved&&ctx->p.pos.y>600-wall_size-ctx->p.radius) {
-			if(ctx->p.pos.x>door_start&&ctx->p.pos.x<door_end) {
-				ctx->room.current_room_y++;
-				ctx->p.pos.y=10;
-				moved=true;
-			} else {
-				ctx->p.pos.y=600-wall_size-ctx->p.radius;
-			}
-		}
-
-		if(!moved&&ctx->p.pos.x<wall_size+ctx->p.radius) {
-			if(ctx->p.pos.y>door_lr_start&&ctx->p.pos.y<door_lr_end) {
-				ctx->room.current_room_x--;
-				ctx->p.pos.x=790;
-				moved=true;
-			} else {
-				ctx->p.pos.x=wall_size+ctx->p.radius;
-			}
-		}
-
-		if(!moved&&ctx->p.pos.x>800-wall_size-ctx->p.radius) {
-			if(ctx->p.pos.y>door_lr_start&&ctx->p.pos.y<door_lr_end) {
-				ctx->room.current_room_x++;
-				ctx->p.pos.x=10;
-				moved=true;
-			} else {
-				ctx->p.pos.x=800-wall_size-ctx->p.radius;
-			}
-		}
-
-		if(moved) {
-			ctx->room.is_cleared=false;
-			ctx->e.active=true;
-			ctx->e.pos=(Vector2){400,300};
-			int difficulty=abs(ctx->room.current_room_x)+abs(ctx->room.current_room_y);
-			ctx->e.max_hp=100+difficulty*20;
-			ctx->e.hp=ctx->e.max_hp;
-		}
-	} else {
-		if(ctx->p.pos.x<wall_size+ctx->p.radius) ctx->p.pos.x=wall_size+ctx->p.radius;
-		if(ctx->p.pos.x>800-wall_size-ctx->p.radius) ctx->p.pos.x=800-wall_size-ctx->p.radius;
-		if(ctx->p.pos.y<wall_size+ctx->p.radius) ctx->p.pos.y=wall_size+ctx->p.radius;
-		if(ctx->p.pos.y>600-wall_size-ctx->p.radius) ctx->p.pos.y=600-wall_size-ctx->p.radius;
-	}*/
-
-
 }
 
 void draw_game(game_context* ctx) {
@@ -369,19 +299,6 @@ void draw_game(game_context* ctx) {
 		DrawCircleV((Vector2){ctx->skill_drop.pos.x,ctx->skill_drop.pos.y+offset_y},ctx->skill_drop.radius,GOLD);
 	}
 
-	/*if(!ctx->room.is_cleared) {
-		DrawRectangleLinesEx((Rectangle){0,0,800,600},10,WHITE);
-	} else {
-		DrawRectangle(0,0,300,10,WHITE);
-		DrawRectangle(0,590,300,10,WHITE);
-		DrawRectangle(0,0,10,200,WHITE);
-		DrawRectangle(790,0,10,200,WHITE);
-		DrawRectangle(500,0,300,10,WHITE);
-		DrawRectangle(500,590,300,10,WHITE);
-		DrawRectangle(0,400,10,200,WHITE);
-		DrawRectangle(790,400,10,200,WHITE);
-	}*/
-
 	rlPopMatrix();
 
 	float p_bar_w=300.0f*(ctx->p.display_hp/ctx->p.max_hp);
@@ -390,8 +307,6 @@ void draw_game(game_context* ctx) {
 	DrawRectangle(20,20,p_bar_w,20,RED);
 	DrawText(TextFormat("HP:%d/%d",ctx->p.hp,ctx->p.max_hp),24,44,16,WHITE);
 	draw_room(ctx,10.0f);
-	//DrawText(TextFormat("Room:[%d,%d]",ctx->room.current_floor.x,ctx->room.current_floor.y),20,80,20,WHITE);
-
 	if(ctx->red_o>0.0f) {
 		DrawRectangle(0,0,sw,sh,Fade(RED,ctx->red_o));
 		if(ctx->p.is_dead) DrawText("PRESS T TO RESPAWN",sw/2-100,sh/2-12,24,WHITE);
