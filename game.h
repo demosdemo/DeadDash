@@ -39,6 +39,10 @@ typedef struct {
 	float hp_show_timer;
 
 	bool active;
+
+	int type;
+	float dash_timer;
+	bool is_dashing;
 } enemy;
 
 typedef struct {
@@ -75,7 +79,7 @@ typedef struct {
 typedef struct {
 	player p;
 	slash s;
-	enemy e;
+	enemy enemies[MAX_ENEMIES];
 
 	particle trail[MAX_AFTERIMAGE];
 	int trail_count;
