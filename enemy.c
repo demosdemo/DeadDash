@@ -69,6 +69,19 @@ void draw_enemies(enemy* enemies,int count) {
 
 		if(enemies[i].is_dashing) ec=WHITE;
 		else if(enemies[i].flash_timer>0) ec=WHITE;
-		//TODO next push finish it
+
+		DrawCircleV(enemies[i].pos,enemies[i].radius,ec);
+		if(enemies[i].hp_show_timer>0&&enemies[i].hp>0) {
+			float bw=enemies[i].radius*2.0f;
+			float bh=6.0f;
+			float bx=enemies[i].pos.x-bw/2.0f;
+			float by=enemies[i].pos.y-enemies[i].radius-15.0f;
+
+			DrawRectangle(bx,by,bw,bh,WHITE);
+			float d_ratio=enemies[i].display_hp/enemies[i].max_hp;
+			DrawRectangle(bx,by,bw*d_ratio,bh,RED);
+			float hp_ratio=(float)enemies[i].hp/(float)enemies[i].max_hp;
+			DrawRectangle(bx,by,bw*hp_ratio,bh,RED);
+		}
 	}
 }
