@@ -19,13 +19,7 @@ void init_game(game_context* ctx) {
 	ctx->s.range    =80.0f;
 	ctx->s.cold_down=0.3f;
 
-	ctx->e=(enemy){0};
-	ctx->e.pos=(Vector2){500.0f,300.0f};
-	ctx->e.radius    =10.0f;
-	ctx->e.hp        =100;
-	ctx->e.max_hp    =100;
-	ctx->e.display_hp=100.0f;
-	ctx->e.active    =true;
+	spawn_wave(ctx);
 
 	for(int i=0;i<MAX_FIRE;i++) ctx->fires[i].color=WHITE;
 
@@ -68,6 +62,26 @@ void spawn_blood_particles(game_context* ctx,int count,Vector2 pos,float s_min,f
 	}
 
 }
+void spawn_wave(game_context* ctx) {
+	ctx->enemy_count=GetRandomValue(3,5);
+	int diffculty=abs(ctx->room.grid_x)+abs(ctx->room.grid_y);
+
+	for(int i=0;i<ctx->enemy_count;i++) {
+		ctx->enemies[i]=(enemy){0};
+		ctx->enemies[i].type=GetRandomValue(0,1);
+		ctx->enemies[i].radius=10.0f;
+		ctx->enemies[i].max_hp=80+diffculty*20;
+		ctx->enemies[i].hp=ctx->enemies[i].max_hp;
+		ctx->enemies[i].display_hp=(float)ctx->enemies[i].max_hp;
+		ctx->enemies[i].pos.x=GetRandomValue(50,570);
+		ctx->enemies[i].pos.y=GetRandomValue(50,550);
+		ctx->enemies[i].active=true;
+
+		if(ctx->enemies[i].type==1) {
+			ctx->enemies[i].dash_timer=1.0f;
+		}
+	}
+}
 void trigger_shake(game_context* ctx,float timer,float power) {
 	if(timer>ctx->shake_timer) {
 		ctx->shake_timer=timer;
@@ -105,58 +119,62 @@ void update_player_ui(game_context* ctx,float dt) {
 }
 
 void handle_enemy_death(game_context* ctx) {
-	if(ctx->e.hp<=0&&ctx->e.active) {
-		ctx->e.hp=0;
-		ctx->e.active=false;
-		spawn_blood_particles(ctx,30,ctx->e.pos,200.0f,500.0f,0.8f);
+	for(int i=0;i<ctx->enemy_count;i++) {
+		if(ctx->enemies[i].hp<=0&&ctx->enemies[i].active) {
+			ctx->enemies[i].hp=0;
+			ctx->enemies[i].active=false;
+			spawn_blood_particles(ctx,30,ctx->enemies[i].pos,200.0f,500.0f,0.8f);
 
-		if(GetRandomValue(0,4)==0) {
-			ctx->skill_drop.active=true;
-			ctx->skill_drop.pos=ctx->e.pos;
-			ctx->skill_drop.radius=5.0f;
+			if(GetRandomValue(0,4)==0) {
+				ctx->skill_drop.active=true;
+				ctx->skill_drop.pos=ctx->enemies[i].pos;
+				ctx->skill_drop.radius=5.0f;
+			}
+			ctx->room.map[ctx->room.grid_x][ctx->room.grid_y]=0;
 		}
-		ctx->room.map[ctx->room.grid_x][ctx->room.grid_y]=0;
 	}
 }
 
 void handle_collisions(game_context* ctx) {
-	if(!ctx->p.is_dead&&ctx->p.invuln_timer<=0&&ctx->e.active) {
-		float dist=Vector2Distance(ctx->p.pos,ctx->e.pos);
-		if(dist<ctx->p.radius+ctx->e.radius) {
-			ctx->p.hp-=10;
-			ctx->p.invuln_timer=1.0f;
-			trigger_shake(ctx,0.15f,5.0f);
-			if(ctx->p.hp<=0) {
-				ctx->p.hp=0;
-				ctx->p.is_dead=true;
-				ctx->red_o=0.6f;
-				trigger_shake(ctx,0.3f,10.0f);
-				spawn_blood_particles(ctx,30,ctx->p.pos,200.0f,500.0f,0.8f);
+	for(int i=0;i<ctx->enemy_count;i++) {
+		if(!ctx->p.is_dead&&ctx->p.invuln_timer<=0&&ctx->enemies[i].active) {
+			float dist=Vector2Distance(ctx->p.pos,ctx->enemies[i].pos);
+			if(dist<ctx->p.radius+ctx->enemies[i].radius) {
+				ctx->p.hp-=10;
+				ctx->p.invuln_timer=1.0f;
+				trigger_shake(ctx,0.15f,5.0f);
+				if(ctx->p.hp<=0) {
+					ctx->p.hp=0;
+					ctx->p.is_dead=true;
+					ctx->red_o=0.6f;
+					trigger_shake(ctx,0.3f,10.0f);
+					spawn_blood_particles(ctx,30,ctx->p.pos,200.0f,500.0f,0.8f);
+				}
 			}
 		}
-	}
 
-	if(ctx->p.is_dash) {
-		int hit=-1;
-		if(check_dash_hit(&ctx->p,&ctx->e,1,&hit)) {
-			Vector2 knock=Vector2Normalize(ctx->p.vel);
-			ctx->e.vel=Vector2Scale(knock,1500.0f);
-			trigger_shake(ctx,0.2f,2.0f);
-			spawn_fire_particles(ctx,15,ctx->e.pos,150.0f,300.0f,WHITE,0.3f);
+		if(ctx->p.is_dash) {
+			int hit=-1;
+			if(check_dash_hit(&ctx->p,&ctx->enemies[i],1,&hit)) {
+				Vector2 knock=Vector2Normalize(ctx->p.vel);
+				ctx->enemies[i].vel=Vector2Scale(knock,1500.0f);
+				trigger_shake(ctx,0.2f,2.0f);
+				spawn_fire_particles(ctx,15,ctx->enemies[i].pos,150.0f,300.0f,WHITE,0.3f);
+			}
 		}
-	}
 
-	if(ctx->s.timer>0) {
-		int hit=-1;
-		if(check_slash_hit(&ctx->p,&ctx->s,&ctx->e,1,&hit)) {
-			if(ctx->e.flash_timer<=0) {
-				Vector2 to_e=Vector2Subtract(ctx->e.pos,ctx->p.pos);
-				ctx->e.vel=Vector2Scale(Vector2Normalize(to_e),1000.0f);
-				ctx->e.flash_timer=0.15f;
-				ctx->e.hp_show_timer=3.0f;
-				ctx->e.hp-=ctx->p.attact;
-				trigger_shake(ctx,0.1f,8.0f);
-				spawn_fire_particles(ctx,10,ctx->e.pos,100.0f,200.0f,WHITE,0.2f);
+		if(ctx->s.timer>0) {
+			int hit=-1;
+			if(check_slash_hit(&ctx->p,&ctx->s,&ctx->enemies[i],1,&hit)) {
+				if(ctx->enemies[i].flash_timer<=0) {
+					Vector2 to_e=Vector2Subtract(ctx->enemies[i].pos,ctx->p.pos);
+					ctx->enemies[i].vel=Vector2Scale(Vector2Normalize(to_e),1000.0f);
+					ctx->enemies[i].flash_timer=0.15f;
+					ctx->enemies[i].hp_show_timer=3.0f;
+					ctx->enemies[i].hp-=ctx->p.attact;
+					trigger_shake(ctx,0.1f,8.0f);
+					spawn_fire_particles(ctx,10,ctx->enemies[i].pos,100.0f,200.0f,WHITE,0.2f);
+				}
 			}
 		}
 	}
@@ -233,7 +251,7 @@ void update_game(game_context* ctx,float dt) {
 
 	update_player(&ctx->p,ipd,dt);
 	update_slash(&ctx->s,dt);
-	update_enemies(&ctx->e,1,dt,ctx->p.pos);
+	update_enemies(&ctx->enemies,ctx->enemy_count,dt,ctx->p.pos);
 	update_particles(ctx->fires,&ctx->fire_count,dt);
 	update_particles(ctx->blood,&ctx->blood_count,dt);
 
@@ -283,7 +301,7 @@ void draw_game(game_context* ctx) {
 	rlPushMatrix();
 	rlTranslatef(ox,oy,0.01f);
 
-	draw_enemies(&ctx->e,1);
+	draw_enemies(&ctx->enemies,ctx->enemy_count);
 	draw_player(&ctx->p,ctx->flash_timer);
 
 	for(int i=0;i<ctx->trail_count;i++) {

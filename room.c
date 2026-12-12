@@ -64,21 +64,24 @@ void update_room(game_context* ctx,float wall_size) {
 
 		if(ctx->room.map[cx][cy]==1) {
 			ctx->room.is_cleared= false;
-			if(!ctx->e.active) {
-				ctx->e.active=true;
-				ctx->e.hp=100+ctx->room.current_floor*15;
-				ctx->e.max_hp=ctx->e.hp;
-				ctx->e.pos=(Vector2){400,300};
+
+			bool all_dead=true;
+			for(int i=0;i<ctx->enemy_count;i++) {
+				if(ctx->enemies[i].active) {
+					all_dead=false;
+					break;
+				}
+			}
+			if(all_dead) {
+				spawn_wave(ctx);
 			}
 		} else {
-			ctx->e.active=false;
+			for(int i=0;i<ctx->enemy_count;i++) {
+				ctx->enemies[i].active=false;
+			}
 			ctx->room.is_cleared=true;
 		}
-
-		if(ctx->e.hp<=0) {
-			ctx->room.map[cx][cy]=0;
-		}
-	}
+		
 
 	if(ctx->room.is_cleared||ctx->room.is_supply_room) {
 		bool is_on_exit_room=(ctx->room.grid_x==ctx->room.exit_x&&ctx->room.grid_y==ctx->room.exit_y);
