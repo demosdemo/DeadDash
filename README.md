@@ -7,6 +7,8 @@ you born at 5*5 room's [3,3] room
 and you will kill enemies and then go to the next room
 (The escape exit is located somewhere other than where you where born)
 level %5=0 is supply room
+### If you are an open-source contributor
+For submitting a PR, please refer to <naming_conv>
 
 ## How To Play?
 move:
@@ -33,10 +35,4 @@ code:
   The remaining ones are almost identical(structured like enemy.c)
 
 assets:
-  just have a music(CC0 and .mp3)
-
-## end
-I learned a saying in school: "Rome was not built in a day."
-so I think our game will thrive.
-if you have any questions call me
-email: 13358891950@163.com
+  music(CC0 and .mp3)

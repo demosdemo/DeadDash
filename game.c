@@ -251,7 +251,7 @@ void update_game(game_context* ctx,float dt) {
 
 	update_player(&ctx->p,ipd,dt);
 	update_slash(&ctx->s,dt);
-	update_enemies(&ctx->enemies,ctx->enemy_count,dt,ctx->p.pos);
+	update_enemies(ctx->enemies,ctx->enemy_count,dt,ctx->p.pos);
 	update_particles(ctx->fires,&ctx->fire_count,dt);
 	update_particles(ctx->blood,&ctx->blood_count,dt);
 
@@ -301,7 +301,7 @@ void draw_game(game_context* ctx) {
 	rlPushMatrix();
 	rlTranslatef(ox,oy,0.01f);
 
-	draw_enemies(&ctx->enemies,ctx->enemy_count);
+	draw_enemies(ctx->enemies,ctx->enemy_count);
 	draw_player(&ctx->p,ctx->flash_timer);
 
 	for(int i=0;i<ctx->trail_count;i++) {
