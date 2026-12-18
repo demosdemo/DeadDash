@@ -21,6 +21,7 @@ void update_enemies(enemy* enemies,int count,float dt,Vector2 player_pos) {
 			if(enemies[i].is_dashing) {
 				enemies[i].pos.x+=dir.x*400.0f*dt;
 				enemies[i].pos.y+=dir.y*400.0f*dt;
+				enemies[i].dash_timer-=dt;
 
 				if(enemies[i].dash_timer<=0.0f) {
 					enemies[i].is_dashing=false;
@@ -32,7 +33,7 @@ void update_enemies(enemy* enemies,int count,float dt,Vector2 player_pos) {
 					enemies[i].pos.y+=dir.y*40.0f*dt;
 				}
 
-				enemies[i].dash_timer=+dt;
+				enemies[i].dash_timer-=dt;
 				if(enemies[i].dash_timer<=0.0f) {
 					enemies[i].is_dashing=true;
 					enemies[i].dash_timer=0.25f;

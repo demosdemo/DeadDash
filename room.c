@@ -21,6 +21,7 @@ void generate_room_floor(room_state* room) {
 
 	for(int i=0;i<MAP_SIZE;i++) {
 		for(int j=0;j<MAP_SIZE;j++) {
+			room->spawned[i][j]=false;
 			room->map[i][j]=1;
 		}
 	}
@@ -63,7 +64,11 @@ void update_room(game_context* ctx,float wall_size) {
 			int cy=ctx->room.grid_y;
 	
 			if(ctx->room.map[cx][cy]==1) {
-				ctx->room.is_cleared= false;
+				if(!ctx->room.spawned[cx][cy]){
+					spawn_wave(ctx);
+				}
+				ctx->room.spawned[cx][cy]=true;
+				ctx->room.is_cleared=true;
 	
 				bool all_dead=true;
 				for(int i=0;i<ctx->enemy_count;i++) {
@@ -73,7 +78,8 @@ void update_room(game_context* ctx,float wall_size) {
 					}
 				}
 				if(all_dead) {
-					spawn_wave(ctx);
+					ctx->room.map[cx][cy]=0;
+					ctx->room.is_cleared=true;
 				}
 			} else {
 				for(int i=0;i<ctx->enemy_count;i++) {
@@ -81,6 +87,7 @@ void update_room(game_context* ctx,float wall_size) {
 				}
 				ctx->room.is_cleared=true;
 			}
+		}
 		
 	
 		if(ctx->room.is_cleared||ctx->room.is_supply_room) {
@@ -109,7 +116,7 @@ void update_room(game_context* ctx,float wall_size) {
 			}
 		}
 	}
-}
+
 
 void draw_room(game_context* ctx,float wall_size) {
 	if(ctx->room.is_supply_room) {

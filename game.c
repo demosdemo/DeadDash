@@ -130,7 +130,6 @@ void handle_enemy_death(game_context* ctx) {
 				ctx->skill_drop.pos=ctx->enemies[i].pos;
 				ctx->skill_drop.radius=5.0f;
 			}
-			ctx->room.map[ctx->room.grid_x][ctx->room.grid_y]=0;
 		}
 	}
 }

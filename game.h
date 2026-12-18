@@ -71,6 +71,7 @@ typedef struct {
     bool is_cleared;
     bool is_supply_room;
     int map[MAP_SIZE][MAP_SIZE];
+    bool spawned[MAP_SIZE][MAP_SIZE];
 
     int exit_x;
     int exit_y;
